@@ -596,11 +596,8 @@ fn config_set(site: String, token: String, account_id: String, default: bool) ->
 fn config_list() -> Result<()> {
     let config = Config::load()?;
     if config.sites.is_empty() {
-        if config.api_token.is_some() && config.account_id.is_some() {
-            println!(
-                "(legacy) account_id: {}",
-                config.account_id.as_ref().unwrap()
-            );
+        if let (Some(_), Some(account_id)) = (&config.api_token, &config.account_id) {
+            println!("(legacy) account_id: {account_id}");
         } else {
             println!("No sites configured.");
         }

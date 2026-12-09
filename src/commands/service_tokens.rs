@@ -11,11 +11,7 @@ pub struct ServiceToken {
     pub client_id: String,
     #[serde(default)]
     pub client_secret: Option<String>,
-    pub created_at: String,
-    pub updated_at: String,
     pub expires_at: String,
-    #[serde(default)]
-    pub duration: Option<String>,
 }
 
 #[derive(Debug, Serialize)]

@@ -12,7 +12,6 @@ pub struct DnsRecord {
     pub record_type: String,
     pub content: String,
     pub proxied: bool,
-    pub ttl: u32,
 }
 
 #[derive(Debug, Serialize)]

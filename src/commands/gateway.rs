@@ -6,17 +6,12 @@ use crate::client::Client;
 
 #[derive(Debug, Deserialize)]
 pub struct GatewayRule {
-    pub id: String,
     pub name: String,
     pub description: Option<String>,
     pub enabled: bool,
     pub action: String,
-    pub filters: Vec<String>,
     pub traffic: Option<String>,
-    pub identity: Option<String>,
     pub precedence: i32,
-    pub created_at: String,
-    pub updated_at: String,
 }
 
 pub async fn dns_rules(client: &Client) -> Result<()> {
@@ -65,10 +60,10 @@ fn print_rules(rule_type: &str, rules: &[GatewayRule]) {
         let status = if rule.enabled { "●" } else { "○" };
         println!("{} {} [{}]", status, rule.name, rule.action);
 
-        if let Some(desc) = &rule.description {
-            if !desc.is_empty() {
-                println!("  {}", desc);
-            }
+        if let Some(desc) = &rule.description
+            && !desc.is_empty()
+        {
+            println!("  {desc}");
         }
 
         if let Some(traffic) = &rule.traffic {

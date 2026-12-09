@@ -13,9 +13,6 @@ pub struct AccessRule {
     #[serde(default)]
     pub notes: String,
     pub created_on: String,
-    pub modified_on: String,
-    #[serde(default)]
-    pub scope: Option<AccessRuleScope>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -25,26 +22,8 @@ pub struct AccessRuleConfiguration {
 }
 
 #[derive(Debug, Deserialize)]
-pub struct AccessRuleScope {
-    pub id: String,
-    #[serde(rename = "type")]
-    pub scope_type: String,
-}
-
-#[derive(Debug, Deserialize)]
-struct ResultInfo {
-    page: u32,
-    per_page: u32,
-    total_count: u32,
-    total_pages: u32,
-}
-
-#[derive(Debug, Deserialize)]
 struct PaginatedResponse<T> {
     result: T,
-    #[serde(default)]
-    result_info: Option<ResultInfo>,
-    success: bool,
 }
 
 pub async fn list(client: &Client, zone: &str) -> Result<()> {
@@ -172,8 +151,6 @@ struct FirewallEvent {
     request_query: String,
     datetime: String,
     source: String,
-    #[serde(rename = "userAgent")]
-    user_agent: String,
     #[serde(rename = "rayName")]
     ray_id: String,
     #[serde(rename = "ruleId")]
@@ -188,8 +165,6 @@ struct RulesetResponse {
 
 #[derive(Debug, Deserialize)]
 struct Ruleset {
-    id: String,
-    name: String,
     #[serde(default)]
     rules: Vec<WafRule>,
 }

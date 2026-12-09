@@ -10,16 +10,12 @@ pub struct Site {
     pub site_token: String,
     #[serde(default)]
     pub host: Option<String>,
-    #[serde(default)]
-    pub auto_install: bool,
     pub created: Option<String>,
     pub ruleset: Option<Ruleset>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct Ruleset {
-    pub id: String,
-    pub zone_tag: String,
     pub zone_name: String,
     #[serde(default)]
     pub enabled: bool,

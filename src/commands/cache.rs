@@ -87,7 +87,6 @@ pub async fn purge(
 // Page Rules structs
 #[derive(Debug, Deserialize)]
 struct PageRule {
-    id: String,
     status: String,
     priority: i32,
     targets: Vec<PageRuleTarget>,
@@ -96,13 +95,11 @@ struct PageRule {
 
 #[derive(Debug, Deserialize)]
 struct PageRuleTarget {
-    target: String,
     constraint: PageRuleConstraint,
 }
 
 #[derive(Debug, Deserialize)]
 struct PageRuleConstraint {
-    operator: String,
     value: String,
 }
 
@@ -159,7 +156,6 @@ pub async fn page_rules(client: &Client, zone: &str) -> Result<()> {
 #[derive(Debug, Deserialize)]
 struct Ruleset {
     id: String,
-    name: String,
     phase: String,
     #[serde(default)]
     rules: Vec<CacheRule>,

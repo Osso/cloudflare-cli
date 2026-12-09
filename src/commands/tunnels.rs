@@ -10,7 +10,6 @@ pub struct Tunnel {
     pub id: String,
     pub name: String,
     pub status: String,
-    pub created_at: String,
     #[serde(default)]
     pub connections: Vec<TunnelConnection>,
 }
@@ -18,9 +17,6 @@ pub struct Tunnel {
 #[derive(Debug, Deserialize)]
 pub struct TunnelConnection {
     pub colo_name: String,
-    pub id: String,
-    pub is_pending_reconnect: bool,
-    pub client_id: String,
     pub client_version: String,
 }
 
@@ -157,10 +153,10 @@ fn print_origin_request(origin_request: &Option<OriginRequest>) {
 
     let mut flags = Vec::new();
 
-    if let Some(access) = &or.access {
-        if access.required {
-            flags.push("access:required".to_string());
-        }
+    if let Some(access) = &or.access
+        && access.required
+    {
+        flags.push("access:required".to_string());
     }
 
     if or.no_tls_verify == Some(true) {
@@ -455,7 +451,6 @@ async fn resolve_tunnel_id(client: &Client, name_or_id: &str) -> Result<String> 
 #[derive(Debug, Deserialize)]
 struct TokenResponse {
     result: String,
-    success: bool,
 }
 
 pub async fn token(client: &Client, name_or_id: &str) -> Result<()> {
@@ -481,6 +476,34 @@ struct CreatedTunnel {
     id: String,
     name: String,
     token: Option<String>,
+}
+
+pub async fn create(client: &Client, name: &str) -> Result<()> {
+    let path = format!("/accounts/{}/cfd_tunnel", client.account_id());
+    let request = CreateTunnelRequest {
+        name: name.to_string(),
+        config_src: "cloudflare".to_string(),
+    };
+    let response: ApiResponse<CreatedTunnel> = client.post(&path, &request).await?;
+    let tunnel = response.result;
+
+    println!("Created tunnel: {}", tunnel.name);
+    println!("ID: {}", tunnel.id);
+
+    // Fetch the token separately since the create response may not include it
+    if let Some(token) = tunnel.token {
+        println!("Token: {}", token);
+    } else {
+        let token_path = format!(
+            "/accounts/{}/cfd_tunnel/{}/token",
+            client.account_id(),
+            tunnel.id
+        );
+        let token_response: TokenResponse = client.get(&token_path).await?;
+        println!("Token: {}", token_response.result);
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]
@@ -674,32 +697,4 @@ mod tests {
         assert_eq!(origin["access"]["audTag"][0], "aud-tag");
         assert!(origin.get("noTLSVerify").is_none());
     }
-}
-
-pub async fn create(client: &Client, name: &str) -> Result<()> {
-    let path = format!("/accounts/{}/cfd_tunnel", client.account_id());
-    let request = CreateTunnelRequest {
-        name: name.to_string(),
-        config_src: "cloudflare".to_string(),
-    };
-    let response: ApiResponse<CreatedTunnel> = client.post(&path, &request).await?;
-    let tunnel = response.result;
-
-    println!("Created tunnel: {}", tunnel.name);
-    println!("ID: {}", tunnel.id);
-
-    // Fetch the token separately since the create response may not include it
-    if let Some(token) = tunnel.token {
-        println!("Token: {}", token);
-    } else {
-        let token_path = format!(
-            "/accounts/{}/cfd_tunnel/{}/token",
-            client.account_id(),
-            tunnel.id
-        );
-        let token_response: TokenResponse = client.get(&token_path).await?;
-        println!("Token: {}", token_response.result);
-    }
-
-    Ok(())
 }

@@ -15,8 +15,6 @@ pub struct Widget {
     pub created_on: String,
     pub modified_on: String,
     #[serde(default)]
-    pub bot_fight_mode: bool,
-    #[serde(default)]
     pub clearance_level: Option<String>,
 }
 

@@ -35,7 +35,6 @@ use crate::client::Client;
 #[derive(Debug, Deserialize)]
 pub struct ApiResponse<T> {
     pub result: T,
-    pub success: bool,
 }
 
 #[derive(Debug, Deserialize)]

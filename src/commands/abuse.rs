@@ -38,13 +38,7 @@ pub struct MitigationSummary {
     #[serde(default)]
     pub pending_count: u32,
     #[serde(default)]
-    pub active_count: u32,
-    #[serde(default)]
     pub in_review_count: u32,
-    #[serde(default)]
-    pub cancelled_count: u32,
-    #[serde(default)]
-    pub removed_count: u32,
     #[serde(default)]
     pub external_host_notified: bool,
 }
