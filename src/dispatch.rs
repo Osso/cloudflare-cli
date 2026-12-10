@@ -31,43 +31,30 @@ pub async fn dispatch_command(command: Commands, client: &Client) -> Result<()> 
 
 #[cfg_attr(coverage_nightly, coverage(off))]
 async fn dispatch_tunnels(action: TunnelCommands, client: &Client) -> Result<()> {
+    use commands::tunnels;
     match action {
-        TunnelCommands::List => commands::tunnels::list(client).await,
-        TunnelCommands::Domains { tunnel } => commands::tunnels::domains(client, &tunnel).await,
-        TunnelCommands::Show { hostname } => commands::tunnels::show(client, &hostname).await,
+        TunnelCommands::List => tunnels::list(client).await,
+        TunnelCommands::Domains { tunnel } => tunnels::domains(client, &tunnel).await,
+        TunnelCommands::Show { hostname } => tunnels::show(client, &hostname).await,
         TunnelCommands::AddDomain {
             tunnel,
             hostname,
             service,
             access_aud,
-        } => {
-            commands::tunnels::add_domain(
-                client,
-                &tunnel,
-                &hostname,
-                &service,
-                access_aud.as_deref(),
-            )
-            .await
-        }
+        } => tunnels::add_domain(client, &tunnel, &hostname, &service, access_aud.as_deref()).await,
         TunnelCommands::SetOriginServerName {
             tunnel,
             hostname,
             origin_server_name,
         } => {
-            commands::tunnels::update_origin_server_name(
-                client,
-                &tunnel,
-                &hostname,
-                &origin_server_name,
-            )
-            .await
+            tunnels::update_origin_server_name(client, &tunnel, &hostname, &origin_server_name)
+                .await
         }
         TunnelCommands::RemoveDomain { tunnel, hostname } => {
-            commands::tunnels::remove_domain(client, &tunnel, &hostname).await
+            tunnels::remove_domain(client, &tunnel, &hostname).await
         }
-        TunnelCommands::Token { tunnel } => commands::tunnels::token(client, &tunnel).await,
-        TunnelCommands::Create { name } => commands::tunnels::create(client, &name).await,
+        TunnelCommands::Token { tunnel } => tunnels::token(client, &tunnel).await,
+        TunnelCommands::Create { name } => tunnels::create(client, &name).await,
     }
 }
 

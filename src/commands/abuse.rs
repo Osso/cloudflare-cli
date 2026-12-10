@@ -109,16 +109,7 @@ pub async fn show(client: &Client, report_id: &str, json: bool) -> Result<()> {
     println!("Date:          {}", r.cdate);
 
     if let Some(sub) = r.submitter {
-        println!("\nSubmitter:");
-        if let Some(name) = sub.name {
-            println!("  Name:        {}", name);
-        }
-        if let Some(company) = sub.company {
-            println!("  Company:     {}", company);
-        }
-        if let Some(email) = sub.email {
-            println!("  Email:       {}", email);
-        }
+        print_submitter(sub);
     }
 
     if let Some(work) = r.original_work {
@@ -141,6 +132,19 @@ pub async fn show(client: &Client, report_id: &str, json: bool) -> Result<()> {
     }
 
     Ok(())
+}
+
+fn print_submitter(sub: Submitter) {
+    println!("\nSubmitter:");
+    if let Some(name) = sub.name {
+        println!("  Name:        {}", name);
+    }
+    if let Some(company) = sub.company {
+        println!("  Company:     {}", company);
+    }
+    if let Some(email) = sub.email {
+        println!("  Email:       {}", email);
+    }
 }
 
 #[cfg(test)]
